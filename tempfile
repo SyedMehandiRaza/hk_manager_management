@@ -1,0 +1,61 @@
+Collections to create -
+employees {
+    name, 
+    email,
+    type -  ENUM - [Developer, Tester, Project Manager, Project Coordinator], 
+    techstack -  ENUM - [Flutter, React Native, React, Node.js, Management, QA, Automation, Python, Java, Vue.js, Security, Angular], 
+    status - ENUM [active, inactive],
+    rating,
+    projects[]
+}
+
+projects {
+  name,
+  description,
+  !category,
+  !stage,
+  !manager,
+  role,
+  developers[],
+  testers[],
+  remarks,
+  rating
+}
+
+reminders {
+  to,
+  email,
+  status - ENUM [Sent | Not Sent],
+  subject,
+  content
+}
+
+
+
+--------------------
+
+Tags - [
+  { name: 'TNM', type: 'category', color: '#3B82F6', status: 'active | inactive' },
+  { name: 'Fixed Bid', type: 'category', color: '#10B981', status: 'active | inactive' },
+  { name: 'Maintainance', type: 'category', color: '#F59E0B', status: 'active | inactive' },
+  { name: 'R&D', type: 'category', color: '#8B5CF6', status: 'active | inactive' },
+  { name: 'Internal', type: 'category', color: '#6B7280', status: 'active | inactive' },
+  { name: 'Design Phase', type: 'stage', color: '#EC4899', status: 'active | inactive' },
+  { name: 'Development', type: 'stage', color: '#3B82F6', status: 'active | inactive' },
+  { name: 'Testing', type: 'stage', color: '#F59E0B', status: 'active | inactive' },
+  { name: 'UAT', type: 'stage', color: '#8B5CF6', status: 'active | inactive' },
+  { name: 'Deployment', type: 'stage', color: '#10B981', status: 'active | inactive' },
+  { name: 'Maintainance', type: 'stage', color: '#6B7280', status: 'active | inactive' },
+  { name: 'On-Hold', type: 'stage', color: '#EF4444', status: 'active | inactive' },
+  { name: 'High Priority', type: 'priority', color: '#EF4444', status: 'active | inactive' },
+  { name: 'Medium Priority', type: 'priority', color: '#F59E0B', status: 'active | inactive' },
+  { name: 'Low Priority', type: 'priority', color: '#10B981', status: 'active | inactive' }
+]
+
+---------------------------------------------
+
+Managers - ENUM - [Ritik, Murtuza, Yash, Pratham, Neethu, Shazia]
+Updates - ENUM - [Done, Not Done, Task Updates Done]
+Code Reviews Status - [Both Done, Code Review Done, Testing Done, Both Done, Review Not Needed, Testing Not Needed]
+Weekly Call - [Done, Not Done, Pending, Not Needed, Client Unavailable]
+

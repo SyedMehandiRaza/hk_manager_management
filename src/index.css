@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* DummyCompany Brand Color Scheme - Vibrant and Eye-Catching */
+    --background: 0 0% 98%;
+    --foreground: 220 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 15%;
+
+    /* Primary Brand Colors - Electric Blue & Orange Gradient */
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 217 91% 75%;
+
+    --secondary: 45 93% 47%;
+    --secondary-foreground: 220 25% 15%;
+
+    --muted: 220 13% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 45 93% 47%;
+    --accent-foreground: 220 25% 15%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 217 91% 60%;
+
+    /* DummyCompany Status System - Vibrant Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 98%;
+    --success-glow: 142 76% 50%;
+    
+    --warning: 45 93% 47%;
+    --warning-foreground: 220 25% 15%;
+    --warning-glow: 45 93% 60%;
+    
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 98%;
+    --info-glow: 217 91% 75%;
+    
+    /* Enhanced Status Colors */
+    --status-completed: 142 76% 36%;
+    --status-in-progress: 217 91% 60%;
+    --status-pending: 45 93% 47%;
+    --status-on-hold: 0 0% 45%;
+    --status-testing: 271 81% 56%;
+    --status-review: 142 71% 45%;
+    
+    /* Eye-Catching Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 75%));
+    --gradient-secondary: linear-gradient(135deg, hsl(45 93% 47%), hsl(45 93% 60%));
+    --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(142 76% 50%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 13% 98%));
+    --gradient-hero: linear-gradient(135deg, hsl(217 91% 60%), hsl(271 81% 56%), hsl(45 93% 47%));
+    --gradient-dark: linear-gradient(135deg, hsl(220 25% 15%), hsl(220 25% 20%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 98%), hsl(220 13% 96%));
+    
+    /* Enhanced Shadows with Glow Effects */
+    --shadow-sm: 0 2px 4px -1px hsl(220 25% 15% / 0.1);
+    --shadow-md: 0 4px 12px -2px hsl(220 25% 15% / 0.15);
+    --shadow-lg: 0 8px 25px -4px hsl(220 25% 15% / 0.2);
+    --shadow-glow-primary: 0 0 20px hsl(217 91% 60% / 0.3);
+    --shadow-glow-secondary: 0 0 20px hsl(45 93% 47% / 0.3);
+    --shadow-glow-success: 0 0 20px hsl(142 76% 36% / 0.3);
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 84% 60%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 84% 60%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
