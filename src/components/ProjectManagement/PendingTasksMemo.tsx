@@ -25,7 +25,7 @@ import { Button } from "../ui/button";
 import { admins } from "@/constants/constants";
 import { UserState } from "@/features/slices/userSlice";
 import { useSelector } from "react-redux";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +33,7 @@ import {
 } from "../ui/dropdown-menu";
 import { Calendar } from "../ui/calendar";
 import { normalizeDate } from "@/utils/dateUtils";
-import clsx from "clsx";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface PendingTasksMemoProps {
   weekData: WeeklyData;
@@ -254,7 +254,17 @@ export const PendingTasksMemo = ({
   // disabled date
   const weekStart = normalizeDate(weekData.startDate);
   const weekEnd = normalizeDate(weekData.endDate);
-  console.log(weekStart, weekEnd);
+
+  // for opening calender exact same montg
+  // const [calendarMonth, setCalendarMonth] = useState<Date | undefined>();
+
+  // restricting user to update other pm work
+  const isAdmin = user?.isAdmin === true;
+
+  const canEditProject = (project: Project) => {
+    console.log(`${project.manager} === ${user?.name} : ${project.manager === user?.name}`)
+    return isAdmin || project.manager === user?.name;
+  };
 
   return (
     <div className="space-y-4 mb-6">
@@ -298,8 +308,14 @@ export const PendingTasksMemo = ({
                 <div className="space-y-2 ml-4">
                   {manager.projects.map((project: Project, index) => {
                     const currentProject = draftProjects[project.id] ?? project;
-                    const isDateChanged =
-                      !!draftProjects[project.id]?.weeklyCall?.date;
+
+                    const selectedDate =
+                      draftProjects[project.id]?.weeklyCall?.date ??
+                      project.weeklyCall?.date;
+
+                    const calendarMonth = selectedDate
+                      ? new Date(selectedDate)
+                      : weekStart;
                     return (
                       <div
                         key={project.id + index}
@@ -328,7 +344,7 @@ export const PendingTasksMemo = ({
                             <div className="flex items-center gap-1">
                               <span className="font-medium">Weekly Call:</span>
                             </div>
-                            <Select
+                            {/* <Select
                               // value={project.weeklyCall.status}
                               // onValueChange={(value) => handleStatusChange(project.id, 'weeklyCall', value)}
                               value={
@@ -367,10 +383,57 @@ export const PendingTasksMemo = ({
                                   Usually Call Not Happen
                                 </SelectItem>
                               </SelectContent>
+                            </Select> */}
+                            <Select
+                              value={
+                                draftProjects[project.id]?.weeklyCall?.status ??
+                                project.weeklyCall.status
+                              }
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
+
+                                handleLocalChange(project.id, (p) => ({
+                                  ...p,
+                                  weeklyCall: {
+                                    ...p.weeklyCall,
+                                    status: value,
+                                  },
+                                }));
+                              }}
+                            >
+                              <SelectTrigger
+                                className={`w-[140px] ${
+                                  !canEditProject(project)
+                                    ? "opacity-50 cursor-not-allowed"
+                                    : ""
+                                }`}
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="done">Done</SelectItem>
+                                <SelectItem value="not-done">
+                                  Not Done
+                                </SelectItem>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="call-not-needed">
+                                  Not Needed
+                                </SelectItem>
+                                <SelectItem value="client-not-available">
+                                  Client Unavailable
+                                </SelectItem>
+                                <SelectItem value="daily-call">
+                                  Daily Call
+                                </SelectItem>
+                                <SelectItem value="usually-call-not-happen">
+                                  Usually Call Not Happen
+                                </SelectItem>
+                              </SelectContent>
                             </Select>
                           </div>
-                          {/* {console.log(project.weeklyCall.date)} */}
 
+                          {/* Weekly call date */}
                           <div className="flex items-center gap-2 text-xs">
                             <div className="flex items-center gap-1">
                               <span className="font-medium">
@@ -380,17 +443,35 @@ export const PendingTasksMemo = ({
 
                             <div className="space-y-2">
                               <DropdownMenu
+                                key={project.id}
                                 open={openCalendarId === project.id}
-                                onOpenChange={(open) =>
-                                  setOpenCalendarId(open ? project.id : null)
+                                onOpenChange={(isOpen) =>
+                                  setOpenCalendarId(isOpen ? project.id : null)
                                 }
                               >
-                                <DropdownMenuTrigger asChild>
+                                {/* <DropdownMenuTrigger asChild>
                                   <Button
                                     variant="outline"
                                     className={`transition-all ${
                                       isDateChanged
                                         ? "border-blue-500 bg-blue-50 text-blue-700 font-semibold"
+                                        : ""
+                                    }`}
+                                  >
+                                    {currentProject.weeklyCall.date
+                                      ? normalizeDate(
+                                          currentProject.weeklyCall.date,
+                                        ).toDateString()
+                                      : "Select Date"}
+                                  </Button>
+                                </DropdownMenuTrigger> */}
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    disabled={!canEditProject(project)}
+                                    className={`transition-all ${
+                                      !canEditProject(project)
+                                        ? "opacity-50 cursor-not-allowed"
                                         : ""
                                     }`}
                                   >
@@ -410,13 +491,6 @@ export const PendingTasksMemo = ({
                                   }}
                                 >
                                   <Calendar
-                                    defaultMonth={
-                                      currentProject.weeklyCall?.date
-                                        ? new Date(
-                                            currentProject.weeklyCall.date,
-                                          )
-                                        : new Date(weekStart)
-                                    }
                                     disabled={(date: Date) => {
                                       const checkDate = new Date(date);
                                       checkDate.setHours(0, 0, 0, 0);
@@ -443,17 +517,6 @@ export const PendingTasksMemo = ({
 
                                       setOpenCalendarId(null);
                                     }}
-                                    onReset={() => {
-                                      handleLocalChange(project.id, (p) => ({
-                                        ...p,
-                                        weeklyCall: {
-                                          ...p.weeklyCall,
-                                          date: null,
-                                        },
-                                      }));
-
-                                      setOpenCalendarId(null);
-                                    }}
                                   />
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -474,15 +537,18 @@ export const PendingTasksMemo = ({
                                 draftProjects[project.id]?.weeklyUpdatesNew
                                   ?.status ?? project.weeklyUpdatesNew.status
                               }
-                              onValueChange={(value) =>
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
+                                // onValueChange={(value) =>
                                 handleLocalChange(project.id, (p) => ({
                                   ...p,
                                   weeklyUpdatesNew: {
                                     ...p.weeklyUpdatesNew,
                                     status: value,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                             >
                               <SelectTrigger className="w-[140px]">
                                 <SelectValue />
@@ -515,15 +581,17 @@ export const PendingTasksMemo = ({
                                 draftProjects[project.id]?.codeReviewTesting
                                   ?.status ?? project.codeReviewTesting.status
                               }
-                              onValueChange={(value) =>
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
                                 handleLocalChange(project.id, (p) => ({
                                   ...p,
                                   codeReviewTesting: {
                                     ...p.codeReviewTesting,
                                     status: value,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                             >
                               <SelectTrigger className="w-[140px]">
                                 <SelectValue />
@@ -548,15 +616,17 @@ export const PendingTasksMemo = ({
                                 project.codeReviewTesting?.reviewedBy ??
                                 ""
                               }
-                              onValueChange={(developer) =>
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
                                 handleLocalChange(project.id, (p) => ({
                                   ...p,
                                   codeReviewTesting: {
                                     ...p.codeReviewTesting,
-                                    reviewedBy: developer,
+                                    reviewedBy: value,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                             >
                               <SelectTrigger className="w-[140px]">
                                 <SelectValue placeholder="Reviewer" />
@@ -586,15 +656,17 @@ export const PendingTasksMemo = ({
                                 draftProjects[project.id]?.testing?.status ??
                                 project.testing?.status
                               }
-                              onValueChange={(value) =>
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
                                 handleLocalChange(project.id, (p) => ({
                                   ...p,
                                   testing: {
                                     ...p.testing,
                                     status: value,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                             >
                               <SelectTrigger className="w-[140px]">
                                 <SelectValue />
@@ -618,15 +690,17 @@ export const PendingTasksMemo = ({
                                 project.testing?.testedBy ??
                                 ""
                               }
-                              onValueChange={(tester) =>
+                              disabled={!canEditProject(project)}
+                              onValueChange={(value) => {
+                                if (!canEditProject(project)) return;
                                 handleLocalChange(project.id, (p) => ({
                                   ...p,
                                   testing: {
                                     ...p.testing,
-                                    testedBy: tester,
+                                    testedBy: value,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                             >
                               <SelectTrigger className="w-[140px]">
                                 <SelectValue placeholder="Tester" />
@@ -645,7 +719,15 @@ export const PendingTasksMemo = ({
                           </div>
 
                           <Button
+                            disabled={!canEditProject(project)}
+                            className={
+                              !canEditProject(project)
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }
                             onClick={() => {
+                              if (!canEditProject(project)) return;
+
                               const updatedProject =
                                 draftProjects[project.id] || project;
 
@@ -665,6 +747,27 @@ export const PendingTasksMemo = ({
                           >
                             Submit
                           </Button>
+                          {/* <Button
+                            onClick={() => {
+                              const updatedProject =
+                                draftProjects[project.id] || project;
+
+                              onProjectUpdate(
+                                project.id,
+                                "fullProject",
+                                updatedProject,
+                                weekData.id,
+                              );
+
+                              setDraftProjects((prev) => {
+                                const copy = { ...prev };
+                                delete copy[project.id];
+                                return copy;
+                              });
+                            }}
+                          >
+                            Submit
+                          </Button> */}
                         </div>
                       </div>
                     );

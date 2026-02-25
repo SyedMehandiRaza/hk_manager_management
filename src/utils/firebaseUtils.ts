@@ -9,7 +9,7 @@ import {
   WeeklyData,
 } from "@/types/project";
 import { ProjectTag } from "@/types/tag";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithCustomToken, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import {
   addDoc,
   collection,
@@ -35,6 +35,51 @@ import {
 //     return user;
 //   } catch (error) {
 //     console.log("error signing in by email", error);
+//     throw error;
+//   }
+// };
+export const loginWithCustomToken = async (token: string) => {
+  try {
+    const userCred = await signInWithCustomToken(auth, token);
+    
+    console.log("Firebase Auth User:", userCred.user.uid, userCred.user.email);
+    
+    const fullUserData = await getLoggedInUserData();
+    console.log("Firestore Data:", fullUserData);
+
+    return {
+      uid: userCred.user.uid,
+      email: fullUserData?.email ?? '',
+      employee_name: fullUserData?.employee_name ?? '',
+      isAdmin: fullUserData?.isAdmin ?? false,
+      type: fullUserData?.type ?? '',
+      techstack: fullUserData?.techstack ?? [],
+    };
+  } catch (error) {
+    console.error("Custom token login failed:", error);
+    throw error;
+  }
+};
+// export const loginWithCustomToken = async (token: string) => {
+//   try {
+//     const userCred = await signInWithCustomToken(auth, token);
+
+//     const fullUserData = await getLoggedInUserData();
+
+//     const result = {
+//     uid: userCred.user.uid,
+//     email: fullUserData.email,
+//     employee_name: fullUserData.employee_name,
+//     isAdmin: fullUserData.isAdmin,
+//     type: fullUserData.type,
+//     techstack: fullUserData.techstack,
+//   };
+
+//   console.log("User Data:", result);
+
+//   return result;
+//   } catch (error) {
+//     console.error("Custom token login failed:", error);
 //     throw error;
 //   }
 // };
@@ -106,6 +151,7 @@ export const getAllEmployees = async ({
       employeesArr.push({ ...doc.data(), id: doc.id });
     });
 
+    console.log('employeesArr', employeesArr)
     return employeesArr;
   } catch (error) {
     console.log("error getting employees", error);
@@ -172,8 +218,6 @@ export const getAllTags = async (): Promise<ProjectTag[]> => {
     querySnapshot.forEach((doc) => {
       tagsArr.push({ id: doc.id, ...doc.data() });
     });
-    // console.log("Fetched tags:", tagsArr);
-    // console.log('tags array: ',tagsArr)
     return tagsArr;
   } catch (error) {
     console.log("error getting tags", error);
@@ -309,7 +353,7 @@ export const getCurrentWeekHistory = async ({
         return a.manager.localeCompare(b.manager);
       });
     }
-
+    
     return data;
   } catch (error) {
     console.log("error getting current week history", error);

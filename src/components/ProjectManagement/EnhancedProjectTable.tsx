@@ -47,7 +47,7 @@ import {
 import { Project, Employee } from "@/types/project";
 import { ProjectTag } from "@/types/tag";
 import { ProjectInfoDialog } from "./ProjectInfoDialog";
-// import { useToast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "../ui/calendar";
 import { DropdownMenu } from "../ui/dropdown-menu";
 import {
@@ -85,7 +85,7 @@ export const EnhancedProjectTable: React.FC<EnhancedProjectTableProps> = ({
   onEditProject,
   showArchived = false,
 }) => {
-  // const { toast } = useToast();
+  const { toast } = useToast();
   // console.log('tags',tags)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [showProjectInfo, setShowProjectInfo] = useState(false);
@@ -1043,7 +1043,6 @@ export const EnhancedProjectTable: React.FC<EnhancedProjectTableProps> = ({
                                     setOpenCalendarId(null);
                                   }}
                                 />
-                                
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
@@ -1375,9 +1374,14 @@ export const EnhancedProjectTable: React.FC<EnhancedProjectTableProps> = ({
                                 variant="ghost"
                                 size="sm"
                                 disabled={!canEditProject(project)}
-                                onClick={() =>
+                                onClick={() => {
                                   canEditProject(project) &&
                                   onArchiveProject?.(project.id)
+                                  toast({
+                                    title: "Archived",
+                                    description: `Removed "${project.name}" from archived`,
+                                  })
+                                }
                                 }
                                 className={
                                   !canEditProject(project)
@@ -1392,7 +1396,6 @@ export const EnhancedProjectTable: React.FC<EnhancedProjectTableProps> = ({
                               </Button>
                             )}
 
-                            
                             <Button
                               variant="ghost"
                               size="sm"

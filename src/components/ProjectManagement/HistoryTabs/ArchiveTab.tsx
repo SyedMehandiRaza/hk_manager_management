@@ -51,6 +51,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UserState } from "@/features/slices/userSlice";
+import { toast, useToast } from "@/hooks/use-toast";
 
 interface ArchiveTabProps {
   onDeleteProject?: (id: string) => void;
@@ -85,28 +86,26 @@ export const ArchiveTab = ({
   //   console.log('archeive data', archivedProjects);
   // }
 
-const getProjectsFromFirebase = async (employee_name: string) => {
-  const currentWeek = await getCurrentWeekHistory({
-    loggedInEmployeeName: employee_name,
-  });
+  const getProjectsFromFirebase = async (employee_name: string) => {
+    const currentWeek = await getCurrentWeekHistory({
+      loggedInEmployeeName: employee_name,
+    });
 
-  if (!currentWeek) {
-    setArchivedProjects([]);
-    return;
-  }
+    if (!currentWeek) {
+      setArchivedProjects([]);
+      return;
+    }
 
-  const filtered = currentWeek.projects.filter(
-    (project) =>
-      project.isArchived &&
-      (user.isAdmin || project.manager === employee_name)
-  );
+    const filtered = currentWeek.projects.filter(
+      (project) =>
+        project.isArchived &&
+        (user.isAdmin || project.manager === employee_name),
+    );
 
-  const unique = Array.from(
-    new Map(filtered.map((p) => [p.id, p])).values()
-  );
+    const unique = Array.from(new Map(filtered.map((p) => [p.id, p])).values());
 
-  setArchivedProjects(unique);
-};
+    setArchivedProjects(unique);
+  };
 
   const unarchiveProject = async (project: Project) => {
     onRestoreProject(project);
@@ -232,6 +231,7 @@ const getProjectsFromFirebase = async (employee_name: string) => {
     return { total, completed, active, pending };
   };
 
+  const { toast } = useToast();
   return (
     <div className="space-y-8 animate-fade-in">
       <Card
@@ -283,7 +283,14 @@ const getProjectsFromFirebase = async (employee_name: string) => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => unarchiveProject(project)}
+                          onClick={() => {
+                            unarchiveProject(project);
+
+                            toast({
+                              title: "Unarchived",
+                              description: `Moved "${project.name}" from archived`,
+                            });
+                          }}
                           className="hover:bg-warning/10 hover:text-warning transition-colors"
                           title="Un-Archive project"
                         >

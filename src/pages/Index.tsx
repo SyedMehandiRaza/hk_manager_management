@@ -51,6 +51,7 @@ const Index = () => {
   const [editProject, setEditProject] = useState<Project | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [activeTab, setActiveTab] = useState("current"); // for hiding the search bar in Employee tab and history tab
 
   const user = useSelector((state: { user: UserState }) => state.user.user);
   const dispatch = useDispatch();
@@ -467,30 +468,25 @@ const Index = () => {
   //   // });
   // };
 
-const handleRestoreProject = async (project: Project) => {
-  try {
-    const updatePromises = weeklyHistory
-      .filter((week) =>
-        week.projects.some((p) => p.id === project.id)
-      )
-      .map((week) => {
-        const updatedProjects = week.projects.map((p) =>
-          p.id === project.id
-            ? { ...p, isArchived: false }
-            : p
-        );
+  const handleRestoreProject = async (project: Project) => {
+    try {
+      const updatePromises = weeklyHistory
+        .filter((week) => week.projects.some((p) => p.id === project.id))
+        .map((week) => {
+          const updatedProjects = week.projects.map((p) =>
+            p.id === project.id ? { ...p, isArchived: false } : p,
+          );
 
-        return updateHistoricProject(week.id, updatedProjects);
-      });
+          return updateHistoricProject(week.id, updatedProjects);
+        });
 
-    await Promise.all(updatePromises);
+      await Promise.all(updatePromises);
 
-    await getWeeklyHistory(user.name);
-
-  } catch (error) {
-    console.error("Error restoring project:", error);
-  }
-};
+      await getWeeklyHistory(user.name);
+    } catch (error) {
+      console.error("Error restoring project:", error);
+    }
+  };
 
   const handleAddProject = async (
     projectData: Project,
@@ -572,15 +568,18 @@ const handleRestoreProject = async (project: Project) => {
 
       <div className="container mx-auto px-6 py-8 -mt-4 relative z-20">
         {/* Enhanced Search and Filter */}
-        <div className="mb-8">
-          <EnhancedSearchFilter
-            onFiltersChange={setFilterOptions}
-            projectCount={filteredProjects.length}
-          />
-        </div>
+        {activeTab === "current" && (
+          <div className="mb-8">
+            <EnhancedSearchFilter
+              onFiltersChange={setFilterOptions}
+              projectCount={filteredProjects.length}
+            />
+          </div>
+        )}
 
         {/* Enhanced Tabs */}
-        <Tabs defaultValue="current" className="w-full">
+        {/* <Tabs defaultValue="current" className="w-full"> */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList
             className={`grid w-full ${isAdmin ? "grid-cols-5" : "grid-cols-3"} bg-card/80 backdrop-blur-sm border border-border/50 rounded-xl p-1 shadow-lg`}
           >

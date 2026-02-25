@@ -250,6 +250,19 @@ export const EmployeeCRUD: React.FC<EmployeeCRUDProps> = ({
 
   const [deleteEmployeeId, setDeleteEmployeeId] = useState<string | null>(null);
 
+  // search functioanliyt fir emplooyee
+  const [searchTerm, setSearchTerm] = useState("");
+  const filteredEmployees = employees.filter((emp) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      emp.employee_name?.toLowerCase().includes(search) ||
+      emp.type?.toLowerCase().includes(search) ||
+      emp.techstack?.toLowerCase().includes(search) ||
+      emp.status?.toLowerCase().includes(search)
+    );
+  });
+
   return (
     <div className="space-y-6">
       {/* Header with Actions */}
@@ -424,10 +437,20 @@ export const EmployeeCRUD: React.FC<EmployeeCRUDProps> = ({
         <CardHeader>
           <CardTitle>All Employees</CardTitle>
         </CardHeader>
+
+
         <CardContent>
+          <div className="ml-4 mb-4 w-96">
+            <Input
+              placeholder="Search by name, type, tech stack or status..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>          
           <Table>
             <TableHeader>
               <TableRow>
+                
                 <TableHead>Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Tech Stack</TableHead>
@@ -437,14 +460,16 @@ export const EmployeeCRUD: React.FC<EmployeeCRUDProps> = ({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employees.map((employee) => (
+              {filteredEmployees.map((employee) => (
+              // {employees.map((employee) => (
                 <TableRow key={employee.employee_name}>
                   <TableCell className="font-medium">
                     {employee.employee_name}
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">
-                      {employee.type.replace("_", " ")}
+                      {/* {employee.type.replace("_", " ")} */} 
+                      {(employee.type ?? 'N/A').replace("_", " ")}   {/* handling error of null value  */} 
                     </Badge>
                   </TableCell>
                   <TableCell>{employee.techstack}</TableCell>

@@ -13,6 +13,7 @@ import { useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./lib/firebase";
 import { getLoggedInUserData } from "./utils/firebaseUtils";
+import HRMLogin from "./pages/HRMLogin";
 
 const queryClient = new QueryClient();
 
@@ -35,23 +36,6 @@ const App = () => {
 
 const Navigation = () => {
   const user = useSelector((state: { user: UserState }) => state.user.user);
-
-  // useEffect(() => {
-  //   const unsubscribe = onAuthStateChanged(auth, (user) => {
-  //     if (user) {
-  //       store.dispatch(setUser({
-  //         uid: user.uid,
-  //         email: user.email,
-  //         name: null,
-  //       }));
-  //     } else {
-  //       localStorage.clear()
-  //       store.dispatch(setUser(null));
-  //     }
-  //   });
-
-  //   return () => unsubscribe();
-  // }, []);
 
   useEffect(() => {
   const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -79,6 +63,7 @@ const Navigation = () => {
 
   return (
     <Routes>
+      <Route path="/hrm-login" element={<HRMLogin />} />
       {
         user?.email ? (
           <>

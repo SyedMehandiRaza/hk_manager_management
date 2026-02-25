@@ -194,7 +194,7 @@ export const EnhancedSearchFilter = ({ onFiltersChange, projectCount }: Enhanced
                   </div>
 
                   {/* Managers */}
-                  <div>
+                  {/* <div>
                     <h4 className="flex items-center gap-2 font-medium mb-3">
                       <User className="h-4 w-4" />
                       Managers
@@ -213,7 +213,7 @@ export const EnhancedSearchFilter = ({ onFiltersChange, projectCount }: Enhanced
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* Ratings */}
                   <div>

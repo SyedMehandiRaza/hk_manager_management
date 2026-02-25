@@ -19,18 +19,6 @@ export default function LogIn() {
   }>({})
   const [isSubmitting] = useState(false)
 
-  // const handleSubmit = async (data: typeof formData) => {
-  //   try {
-  //     const user = await signinWithFirebase(data.email, data.password);
-  //     dispatch(setUser({
-  //       uid: user.uid,
-  //       email: user.email,
-  //       name: null,
-  //     }));
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // }
   const handleSubmit = async (data: typeof formData) => {
   try {
     console.log(data, 'data from user')
@@ -113,3 +101,7 @@ export default function LogIn() {
     </div>
   )
 }
+
+
+
+
